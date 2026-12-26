@@ -1,6 +1,3 @@
-#![deny(clippy::all)]
-#![warn(clippy::nursery, clippy::pedantic)]
-
 //! # Spelling Alphabet
 //!
 //! A Rust library for transforming text strings into corresponding code words

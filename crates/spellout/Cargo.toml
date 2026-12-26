@@ -34,3 +34,6 @@ spellabet = { path = "../spellabet" }
 
 [dev-dependencies]
 insta = "1.47.2"
+
+[lints]
+workspace = true

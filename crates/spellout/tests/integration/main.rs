@@ -1,5 +1,3 @@
-#![deny(clippy::all)]
-#![warn(clippy::nursery, clippy::pedantic)]
 // Miri does not support spawning processes.
 #![cfg(not(miri))]
 

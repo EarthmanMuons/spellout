@@ -13,6 +13,10 @@ pub fn actionlint_cmd<'a>(config: &Config, sh: &'a Shell) -> Option<Cmd<'a>> {
     )
 }
 
+pub fn bacon_cmd<'a>(config: &Config, sh: &'a Shell) -> Option<Cmd<'a>> {
+    create_cmd("bacon", "https://dystroy.org/bacon/", config, sh)
+}
+
 pub fn cargo_cmd<'a>(config: &Config, sh: &'a Shell) -> Option<Cmd<'a>> {
     create_cmd(
         "cargo",

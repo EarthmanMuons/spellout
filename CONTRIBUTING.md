@@ -86,18 +86,18 @@ Additionally, our project utilizes [`cargo-insta`][] for snapshot testing,
 as an enhanced test runner. It displays each test's execution time by default,
 and can help to identify performance outliers in the test suite.
 
-For faster feedback loops during development, we recommend using
-[`cargo-watch`][]. This tool watches for changes in project files and
-automatically triggers specified Cargo commands when they occur. See
-`cargo xtask check` for an example usage.
+For faster feedback loops during development, we recommend using [`bacon`][].
+This tool watches for changes in project files and automatically triggers
+specified Cargo commands when they occur. See `cargo xtask check` for an example
+usage.
 
 [components]: https://rust-lang.github.io/rustup/concepts/components.html
+[`bacon`]: https://dystroy.org/bacon/
 [`clippy`]: https://doc.rust-lang.org/clippy/
 [`rustfmt`]: https://github.com/rust-lang/rustfmt
 [`cargo-insta`]: https://insta.rs/
 [`cargo-llvm-cov`]: https://github.com/taiki-e/cargo-llvm-cov
 [`cargo-nextest`]: https://nexte.st/
-[`cargo-watch`]: https://github.com/watchexec/cargo-watch
 
 #### Automated Installation
 
@@ -123,7 +123,7 @@ the installation process, follow these steps:
 2. Install the required cargo dependencies:
 
    ```
-   cargo install cargo-insta cargo-llvm-cov cargo-nextest cargo-watch
+   cargo install bacon cargo-insta cargo-llvm-cov cargo-nextest
    ```
 
 ### Install Additional Tools

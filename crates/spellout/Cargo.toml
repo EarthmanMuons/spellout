@@ -31,3 +31,6 @@ clap = { version = "4.6.1", features = ["derive", "env", "wrap_help"] }
 clap_complete = "4.6.5"
 clap_mangen = "0.3.0"
 spellabet = { path = "../spellabet" }
+
+[dev-dependencies]
+insta = "1.47.2"

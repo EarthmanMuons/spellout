@@ -92,7 +92,7 @@ fn parse_args() -> Result<Config> {
     // default config values
     let mut cross = false;
     let mut ignore_missing_commands = false;
-    let mut target: Option<String> = None;
+    let mut target = env::var("CARGO_BUILD_TARGET").ok();
     let mut run_tasks = Vec::new();
 
     let mut parser = lexopt::Parser::from_env();

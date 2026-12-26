@@ -32,12 +32,6 @@ struct Target {
 
 pub fn dist(config: &Config) -> Result<()> {
     env::set_current_dir(project_root())?;
-    if let Some(target) = &config.target {
-        // Safe: xtask is single-threaded and this is set before spawning cargo.
-        unsafe {
-            env::set_var("CARGO_BUILD_TARGET", target);
-        }
-    }
 
     if dist_dir().exists() {
         fs::remove_dir_all(dist_dir())?;
@@ -51,7 +45,7 @@ pub fn dist(config: &Config) -> Result<()> {
         build_binary(config, binary, &dest_dir)?;
         copy_docs(&dest_dir)?;
         generate_assets(config, binary, &dest_dir)?;
-        create_archive(binary, version)?;
+        create_archive(config, binary, version)?;
     }
     Ok(())
 }
@@ -73,12 +67,16 @@ fn build_binary(config: &Config, binary: &str, dest_dir: &Path) -> Result<()> {
         cmd.args(args).run()?;
     }
 
-    let binary_filename = if cfg!(target_os = "windows") {
+    let targets_windows = config
+        .target
+        .as_ref()
+        .map_or(cfg!(windows), |target| target.contains("windows"));
+    let binary_filename = if targets_windows {
         format!("{binary}.exe")
     } else {
         binary.to_string()
     };
-    let src = release_dir().join(&binary_filename);
+    let src = release_dir(config).join(&binary_filename);
     let dest = dest_dir.join(&binary_filename);
 
     fs::copy(&src, &dest)?;
@@ -161,14 +159,18 @@ fn generate_assets(config: &Config, binary: &str, dest_dir: &Path) -> Result<()>
     Ok(())
 }
 
-fn create_archive(binary: &str, version: &str) -> Result<()> {
+fn create_archive(config: &Config, binary: &str, version: &str) -> Result<()> {
     let sh = Shell::new()?;
     let temp_dir = sh.create_temp_dir()?;
 
     let input_dir = dist_dir();
+    let target_suffix = config
+        .target
+        .as_ref()
+        .map_or_else(String::new, |target| format!("-{target}"));
     let output_filename = match env::consts::OS {
-        "linux" | "macos" => format!("{binary}-{version}{}.tar.gz", target_triple()),
-        "windows" => format!("{binary}-{version}{}.zip", target_triple()),
+        "linux" | "macos" => format!("{binary}-{version}{target_suffix}.tar.gz"),
+        "windows" => format!("{binary}-{version}{target_suffix}.zip"),
         _ => anyhow::bail!("Unsupported OS"),
     };
     let temp_output = temp_dir.path().join(output_filename.clone());
@@ -198,12 +200,6 @@ fn create_archive(binary: &str, version: &str) -> Result<()> {
     Ok(())
 }
 
-fn target_triple() -> String {
-    env::var_os("CARGO_BUILD_TARGET").map_or_else(String::new, |target| {
-        format!("-{}", target.to_string_lossy())
-    })
-}
-
 fn project_binaries(config: &Config) -> Result<Vec<(String, String)>> {
     let sh = Shell::new()?;
     let mut binaries = Vec::new();
@@ -231,10 +227,10 @@ fn dist_dir() -> PathBuf {
     target_dir().join("dist")
 }
 
-fn release_dir() -> PathBuf {
-    env::var_os("CARGO_BUILD_TARGET").map_or_else(
+fn release_dir(config: &Config) -> PathBuf {
+    config.target.as_ref().map_or_else(
         || target_dir().join("release"),
-        |build_target| target_dir().join(build_target).join("release"),
+        |target| target_dir().join(target).join("release"),
     )
 }
 

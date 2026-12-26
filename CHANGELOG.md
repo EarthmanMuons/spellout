@@ -12,6 +12,14 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 ## [Unreleased] <!-- release-date -->
 
+### Changed
+
+- Buffer output when it is not going to a terminal, speeding up large inputs.
+
+### Fixed
+
+- Exit cleanly instead of panicking when the output pipe is closed early.
+
 ## [0.3.0] - 2026-02-06
 
 ### Added

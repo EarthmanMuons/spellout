@@ -2,7 +2,7 @@
 #![warn(clippy::nursery, clippy::pedantic)]
 
 use std::collections::HashMap;
-use std::io::{self, BufRead, IsTerminal};
+use std::io::{self, BufRead, BufWriter, IsTerminal, Write};
 
 use anyhow::{Context, Result};
 use clap::error::{ContextKind, ContextValue, ErrorKind};
@@ -15,16 +15,39 @@ use crate::cli::{Alphabet, Asset, Cli};
 mod cli;
 
 fn main() -> Result<()> {
-    let cli = Cli::parse();
+    let mut writer = stdout_writer();
+    let result = run(Cli::parse(), &mut writer).and_then(|()| Ok(writer.flush()?));
 
+    match result {
+        Err(err) if is_broken_pipe(&err) => Ok(()),
+        result => result,
+    }
+}
+
+// Flush each line for interactive use, but buffer when redirected.
+fn stdout_writer() -> Box<dyn Write> {
+    let stdout = io::stdout().lock();
+    if stdout.is_terminal() {
+        Box::new(stdout)
+    } else {
+        Box::new(BufWriter::new(stdout))
+    }
+}
+
+fn is_broken_pipe(err: &anyhow::Error) -> bool {
+    err.downcast_ref::<io::Error>()
+        .is_some_and(|err| err.kind() == io::ErrorKind::BrokenPipe)
+}
+
+fn run(cli: Cli, writer: &mut impl Write) -> Result<()> {
     if let Some(asset) = cli.generate {
         match asset {
-            Asset::ManPage => generate_man_page()?,
-            Asset::Bash => generate_completions(Shell::Bash),
-            Asset::Elvish => generate_completions(Shell::Elvish),
-            Asset::Fish => generate_completions(Shell::Fish),
-            Asset::Powershell => generate_completions(Shell::PowerShell),
-            Asset::Zsh => generate_completions(Shell::Zsh),
+            Asset::ManPage => generate_man_page(writer)?,
+            Asset::Bash => generate_completions(Shell::Bash, writer)?,
+            Asset::Elvish => generate_completions(Shell::Elvish, writer)?,
+            Asset::Fish => generate_completions(Shell::Fish, writer)?,
+            Asset::Powershell => generate_completions(Shell::PowerShell, writer)?,
+            Asset::Zsh => generate_completions(Shell::Zsh, writer)?,
         }
         return Ok(());
     }
@@ -46,7 +69,7 @@ fn main() -> Result<()> {
     }
 
     if cli.dump_alphabet {
-        converter.dump_alphabet(&mut io::stdout(), cli.verbose)?;
+        converter.dump_alphabet(writer, cli.verbose)?;
         return Ok(());
     }
 
@@ -67,23 +90,28 @@ fn main() -> Result<()> {
         let lines = io::stdin().lock().lines();
         for line in lines {
             let input = line.context("Failed to read line from stdin")?;
-            process_input(&input, &converter, cli.verbose);
+            process_input(&input, &converter, cli.verbose, writer)?;
         }
         return Ok(());
     }
 
     for input in cli.input {
-        process_input(&input, &converter, cli.verbose);
+        process_input(&input, &converter, cli.verbose, writer)?;
     }
 
     Ok(())
 }
 
-fn process_input(input: &str, converter: &PhoneticConverter, verbose: bool) {
+fn process_input(
+    input: &str,
+    converter: &PhoneticConverter,
+    verbose: bool,
+    writer: &mut impl Write,
+) -> io::Result<()> {
     if verbose {
-        print!("{input} -> ");
+        write!(writer, "{input} -> ")?;
     }
-    println!("{}", converter.convert(input));
+    writeln!(writer, "{}", converter.convert(input))
 }
 
 fn parse_overrides(input: &str) -> Result<HashMap<char, String>> {
@@ -114,17 +142,19 @@ fn parse_overrides(input: &str) -> Result<HashMap<char, String>> {
     Ok(overrides_map)
 }
 
-fn generate_completions(shell: Shell) {
+fn generate_completions(shell: Shell, writer: &mut impl Write) -> io::Result<()> {
     let mut cmd = Cli::command();
     let bin_name = env!("CARGO_BIN_NAME");
-    clap_complete::generate(shell, &mut cmd, bin_name, &mut io::stdout());
+
+    // clap_complete panics on write errors, so render to memory first.
+    let mut buf = Vec::new();
+    clap_complete::generate(shell, &mut cmd, bin_name, &mut buf);
+    writer.write_all(&buf)
 }
 
-fn generate_man_page() -> Result<()> {
+fn generate_man_page(writer: &mut impl Write) -> io::Result<()> {
     let cmd = Cli::command();
-    let man = clap_mangen::Man::new(cmd);
-    man.render(&mut io::stdout())?;
-    Ok(())
+    clap_mangen::Man::new(cmd).render(writer)
 }
 
 #[test]

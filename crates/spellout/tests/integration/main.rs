@@ -72,6 +72,22 @@ fn test_stdin_keeps_output_before_invalid_utf8() {
 }
 
 #[test]
+fn test_closed_stdout_exits_cleanly() {
+    let mut child = spellout(&[]).spawn().unwrap();
+    drop(child.stdout.take());
+    // The child may exit before reading all of its input.
+    let _ = child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(&b"abc\n".repeat(50_000));
+    let output = child.wait_with_output().unwrap();
+
+    assert!(output.status.success());
+    assert_eq!(stderr(&output), "");
+}
+
+#[test]
 fn test_environment_variables() {
     let output = spellout(&["ab"])
         .env("SPELLOUT_ALPHABET", "lapd")

@@ -40,11 +40,13 @@ pub fn to_relative_paths<P: AsRef<Path>>(paths: Vec<PathBuf>, base_dir: P) -> Ve
         .collect()
 }
 
-pub fn verbose_cd<P: AsRef<Path>>(sh: &Shell, dir: P) {
-    sh.change_dir(dir);
+pub fn project_shell() -> Result<Shell> {
+    let sh = Shell::new()?;
+    sh.change_dir(project_root());
     eprintln!(
         "\n$ cd {}{}",
         sh.current_dir().display(),
         std::path::MAIN_SEPARATOR
     );
+    Ok(sh)
 }

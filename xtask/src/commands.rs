@@ -34,6 +34,13 @@ pub fn typos_cmd<'a>(config: &Config, sh: &'a Shell) -> Option<Cmd<'a>> {
     create_cmd("typos", "https://github.com/crate-ci/typos", config, sh)
 }
 
+pub fn run_cargo(config: &Config, sh: &Shell, args: &[&str]) -> Result<()> {
+    if let Some(cmd) = cargo_cmd(config, sh) {
+        cmd.args(args).run()?;
+    }
+    Ok(())
+}
+
 fn create_cmd<'a>(
     cmd_name: &str,
     install_url: &str,

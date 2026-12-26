@@ -25,14 +25,12 @@
 //! use spellabet::{PhoneticConverter, SpellingAlphabet};
 //!
 //! let converter = PhoneticConverter::new(&SpellingAlphabet::Nato);
-//! println!("{}", converter.convert("Example123!"));
-//! ```
-//!
-//! ```text
-//! ECHO x-ray alfa mike papa lima echo One Two Tree Exclamation
+//! assert_eq!(
+//!     converter.convert("Example123!"),
+//!     "ECHO x-ray alfa mike papa lima echo One Two Tree Exclamation"
+//! );
 //! ```
 
-use std::char;
 use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::fmt::Write;
@@ -84,7 +82,6 @@ impl PhoneticConverter {
     ///
     /// # Examples
     ///
-    ///
     /// ```
     /// # use spellabet::{PhoneticConverter, SpellingAlphabet};
     /// let converter = PhoneticConverter::new(&SpellingAlphabet::default());
@@ -122,11 +119,7 @@ impl PhoneticConverter {
     /// ```
     /// # use spellabet::{PhoneticConverter, SpellingAlphabet};
     /// let converter = PhoneticConverter::new(&SpellingAlphabet::default()).nonce_form(true);
-    /// println!("{}", converter.convert("Hello"));
-    /// ```
-    ///
-    /// ```text
-    /// 'H' as in HOTEL, 'e' as in echo, 'l' as in lima, 'l' as in lima, 'o' as in oscar
+    /// assert_eq!(converter.convert("Hi"), "'H' as in HOTEL, 'i' as in india");
     /// ```
     #[must_use]
     pub const fn nonce_form(mut self, nonce_form: bool) -> Self {
@@ -152,32 +145,15 @@ impl PhoneticConverter {
     /// use std::collections::HashMap;
     /// # use spellabet::{PhoneticConverter, SpellingAlphabet};
     ///
-    /// let mut converter = PhoneticConverter::new(&SpellingAlphabet::default());
+    /// let converter = PhoneticConverter::new(&SpellingAlphabet::default());
+    /// assert_eq!(converter.convert("abcd"), "alfa bravo charlie delta");
     ///
-    /// let mut overrides_map = HashMap::new();
-    /// overrides_map.insert('a', "Apple".to_string());
-    /// overrides_map.insert('b', "Banana".to_string());
-    ///
-    /// println!("BEFORE: {}", converter.convert("abcd"));
-    /// ```
-    ///
-    /// ```text
-    /// BEFORE: alfa bravo charlie delta
-    /// ```
-    ///
-    /// ```
-    /// # use std::collections::HashMap;
-    /// # use spellabet::{PhoneticConverter, SpellingAlphabet};
-    /// # let mut converter = PhoneticConverter::new(&SpellingAlphabet::default());
-    /// # let mut overrides_map = HashMap::new();
-    /// # overrides_map.insert('a', "Apple".to_string());
-    /// # overrides_map.insert('b', "Banana".to_string());
-    /// converter = converter.with_overrides(overrides_map);
-    /// println!("AFTER: {}", converter.convert("abcd"));
-    /// ```
-    ///
-    /// ```text
-    /// AFTER: apple banana charlie delta
+    /// let overrides_map = HashMap::from([
+    ///     ('a', "Apple".to_string()),
+    ///     ('b', "Banana".to_string()),
+    /// ]);
+    /// let converter = converter.with_overrides(overrides_map);
+    /// assert_eq!(converter.convert("abcd"), "apple banana charlie delta");
     /// ```
     #[must_use]
     pub fn with_overrides(mut self, overrides_map: HashMap<char, String>) -> Self {
@@ -266,15 +242,8 @@ impl PhoneticConverter {
     /// let verbose = false;
     /// converter.dump_alphabet(&mut buf, verbose)?;
     /// let output = String::from_utf8(buf)?;
-    /// println!("{output}");
+    /// assert!(output.starts_with("a -> Alfa\nb -> Bravo\nc -> Charlie\n"));
     /// # Ok::<(), Box<dyn std::error::Error>>(())
-    /// ```
-    ///
-    /// ```text
-    /// a -> Alfa
-    /// b -> Bravo
-    /// c -> Charlie
-    /// ...
     /// ```
     pub fn dump_alphabet(
         &self,

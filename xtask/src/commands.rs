@@ -1,3 +1,5 @@
+use std::env;
+
 use anyhow::Result;
 use which::which;
 use xshell::{Cmd, Shell, cmd};
@@ -62,18 +64,18 @@ fn create_cmd<'a>(
 
 fn check_command(cmd_name: &str, install_url: &str, config: &Config) -> Result<()> {
     // only ignore missing commands when not running in a CI environment
-    let is_local = !is_ci::cached();
+    let is_ci = env::var_os("CI").is_some();
     match which(cmd_name) {
         Ok(_) => {
             // the command exists, we're good
             Ok(())
         }
-        Err(_) if config.ignore_missing_commands && is_local => {
+        Err(_) if config.ignore_missing_commands && !is_ci => {
             println!("Warning: command not found `{cmd_name}`");
             println!("Install: {install_url}");
             Err(anyhow::Error::msg("command is missing, but ignored"))
         }
-        Err(_) if is_ci::cached() => {
+        Err(_) if is_ci => {
             println!("Error: command not found `{cmd_name}`");
             println!("Install: {install_url}");
             std::process::exit(1);

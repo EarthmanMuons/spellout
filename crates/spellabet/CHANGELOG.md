@@ -17,6 +17,10 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - Preserve hyphens in override code words, so "x-ray" is no longer converted to
   "xray".
 
+### Fixed
+
+- Include the license text in the published crate.
+
 ## [0.3.1] - 2026-02-06
 
 ### Fixed

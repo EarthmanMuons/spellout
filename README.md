@@ -164,7 +164,7 @@ module written by [James FitzGibbon][@jf647].
 
 spellout is released under the [Zero Clause BSD License][LICENSE] (SPDX: 0BSD).
 
-Copyright &copy; 2023 [Aaron Bull Schaefer][EMAIL] and contributors
+Copyright &copy; 2023&ndash;2026 [Aaron Bull Schaefer][EMAIL] and contributors
 
 [LICENSE]: https://github.com/EarthmanMuons/spellout/blob/main/LICENSE
 [EMAIL]: mailto:aaron@elasticdog.com

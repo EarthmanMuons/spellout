@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 ### Fixed
 
 - Exit cleanly instead of panicking when the output pipe is closed early.
+- Allow empty entries and surrounding whitespace when parsing overrides.
+- Allow overriding the `,` and `=` characters.
 
 ## [0.3.0] - 2026-02-06
 

@@ -116,27 +116,36 @@ fn process_input(
 
 fn parse_overrides(input: &str) -> Result<HashMap<char, String>> {
     let mut overrides_map = HashMap::new();
+    let mut rest = input;
 
-    for s in input.split(',') {
-        let (key_str, value) = s
-            .split_once('=')
-            .ok_or_else(|| anyhow::anyhow!("Invalid override (missing '='): {s}"))?;
+    while let Some(key) = rest.chars().next() {
+        let after_key = &rest[key.len_utf8()..];
+
+        // A separator followed by '=' is itself the key being overridden.
+        let Some(after_equals) = after_key.strip_prefix('=') else {
+            if key == ',' || key.is_whitespace() {
+                rest = after_key;
+                continue;
+            }
+            let entry = rest.split(',').next().unwrap_or(rest);
+            if entry.contains('=') {
+                anyhow::bail!("Key in override is not a single character: {entry}");
+            }
+            anyhow::bail!("Invalid override (missing '='): {entry}");
+        };
+
+        let (value, remaining) = after_equals.split_once(',').unwrap_or((after_equals, ""));
+        let value = value.trim();
 
         if value.contains('=') {
-            anyhow::bail!("Invalid override (extra '='): {s}");
+            anyhow::bail!("Invalid override (extra '='): {key}={value}");
         }
-
-        if key_str.chars().count() != 1 {
-            anyhow::bail!("Key in override is not a single character: {s}");
-        }
-
-        let key = key_str.chars().next().unwrap(); // safe to unwrap because we checked the length
-
         if value.is_empty() {
-            anyhow::bail!("Empty value in override: {s}");
+            anyhow::bail!("Empty value in override: {key}=");
         }
 
         overrides_map.insert(key, value.to_string());
+        rest = remaining;
     }
 
     Ok(overrides_map)
@@ -157,7 +166,69 @@ fn generate_man_page(writer: &mut impl Write) -> io::Result<()> {
     clap_mangen::Man::new(cmd).render(writer)
 }
 
-#[test]
-fn verify_cli() {
-    Cli::command().debug_assert();
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[track_caller]
+    fn assert_overrides(input: &str, expected: &[(char, &str)]) {
+        let expected = expected
+            .iter()
+            .map(|(key, value)| (*key, (*value).to_string()))
+            .collect();
+        assert_eq!(parse_overrides(input).unwrap(), expected);
+    }
+
+    #[track_caller]
+    fn assert_overrides_error(input: &str, expected: &str) {
+        assert_eq!(parse_overrides(input).unwrap_err().to_string(), expected);
+    }
+
+    #[test]
+    fn verify_cli() {
+        Cli::command().debug_assert();
+    }
+
+    #[test]
+    fn test_parse_overrides() {
+        assert_overrides("a=apple,b=banana", &[('a', "apple"), ('b', "banana")]);
+        assert_overrides("(=brackets on", &[('(', "brackets on")]);
+        assert_overrides("é=echo", &[('é', "echo")]);
+    }
+
+    #[test]
+    fn test_parse_overrides_ignores_empty_entries() {
+        assert_overrides("", &[]);
+        assert_overrides(" , ", &[]);
+        assert_overrides("a=apple,,b=banana,", &[('a', "apple"), ('b', "banana")]);
+    }
+
+    #[test]
+    fn test_parse_overrides_ignores_surrounding_whitespace() {
+        assert_overrides(" a=apple , b= banana ", &[('a', "apple"), ('b', "banana")]);
+    }
+
+    #[test]
+    fn test_parse_overrides_separator_keys() {
+        assert_overrides(
+            ",=comma,==equals, =gap",
+            &[(',', "comma"), ('=', "equals"), (' ', "gap")],
+        );
+        assert_overrides("a=apple,,=comma", &[('a', "apple"), (',', "comma")]);
+    }
+
+    #[test]
+    fn test_parse_overrides_errors() {
+        assert_overrides_error("a=apple,b", "Invalid override (missing '='): b");
+        assert_overrides_error("a=b=c", "Invalid override (extra '='): a=b=c");
+        assert_overrides_error("a=,b=banana", "Empty value in override: a=");
+        assert_overrides_error(
+            "ab=apple,c=cat",
+            "Key in override is not a single character: ab=apple",
+        );
+        assert_overrides_error(
+            "=apple",
+            "Key in override is not a single character: =apple",
+        );
+    }
 }

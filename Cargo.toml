@@ -9,7 +9,6 @@ rust-version = "1.91"
 description = "Convert characters into spelling alphabet code words"
 documentation = "https://github.com/EarthmanMuons/spellout/"
 readme = "README.md"
-homepage = "https://github.com/EarthmanMuons/spellout/"
 repository = "https://github.com/EarthmanMuons/spellout/"
 license = "0BSD"
 

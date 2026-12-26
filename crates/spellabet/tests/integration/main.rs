@@ -209,8 +209,24 @@ fn test_overrides_value_normalization() {
     assert_snapshot!(converter.convert("/"), @"Slant");
     assert_snapshot!(converter.convert("("), @"BracketsOn");
     assert_snapshot!(converter.convert(")"), @"BracketsOff");
-    assert_snapshot!(converter.convert("!"), @"ExclamationMark");
+    assert_snapshot!(converter.convert("!"), @"Exclamation-mark");
     assert_snapshot!(converter.convert("?"), @"QuestionMark");
+}
+
+#[test]
+fn test_overrides_preserve_hyphens() {
+    let overrides_map = HashMap::from([
+        ('x', "X-RAY".to_string()),
+        ('+', "plus-sign symbol".to_string()),
+        ('-', "-".to_string()),
+    ]);
+    let converter = init_converter().with_overrides(overrides_map);
+
+    assert_snapshot!(converter.mappings().get(&'x').unwrap(), @"X-ray");
+    assert_snapshot!(converter.convert("x"), @"x-ray");
+    assert_snapshot!(converter.convert("X"), @"X-RAY");
+    assert_snapshot!(converter.convert("+"), @"Plus-signSymbol");
+    assert_snapshot!(converter.convert("-"), @"-");
 }
 
 #[test]

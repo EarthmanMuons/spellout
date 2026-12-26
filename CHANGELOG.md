@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 ### Changed
 
 - Buffer output when it is not going to a terminal, speeding up large inputs.
+- Preserve hyphens in override code words, so "x-ray" is no longer converted to
+  "xray".
 
 ### Fixed
 

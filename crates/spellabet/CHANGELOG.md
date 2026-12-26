@@ -12,6 +12,11 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 ## [Unreleased] <!-- release-date -->
 
+### Changed
+
+- Preserve hyphens in override code words, so "x-ray" is no longer converted to
+  "xray".
+
 ## [0.3.1] - 2026-02-06
 
 ### Fixed

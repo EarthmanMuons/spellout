@@ -6,7 +6,6 @@ rust-version.workspace = true
 description = "Convert characters into spelling alphabet code words"
 documentation = "https://docs.rs/spellabet/0.3.1/spellabet/"
 readme = "README.md"
-homepage = "https://github.com/EarthmanMuons/spellout/tree/main/crates/spellabet"
 repository = "https://github.com/EarthmanMuons/spellout/tree/main/crates/spellabet"
 license.workspace = true
 keywords = ["formatting", "humanize", "text"]

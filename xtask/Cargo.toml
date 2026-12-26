@@ -1,8 +1,8 @@
 [package]
 name = "xtask"
-edition = "2024"
-rust-version = "1.91"
-license = "0BSD"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
 publish = false
 
 # https://github.com/crate-ci/cargo-release/

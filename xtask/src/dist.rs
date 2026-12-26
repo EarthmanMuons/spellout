@@ -3,7 +3,6 @@ use std::{env, fs};
 
 use anyhow::Result;
 use nanoserde::DeJson;
-use rustc_version::version_meta;
 use xshell::{Shell, cmd};
 
 use crate::Config;
@@ -117,7 +116,7 @@ fn generate_assets(config: &Config, binary: &str, dest_dir: &Path) -> Result<()>
     ];
 
     let sh = Shell::new()?;
-    let host_triple = version_meta()?.host;
+    let host_triple = cmd!(sh, "rustc --print host-tuple").read()?;
 
     for (asset, directory, filename) in &assets {
         let cmd_option = cargo_cmd(config, &sh);

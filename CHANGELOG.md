@@ -23,6 +23,7 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 - Exit cleanly instead of panicking when the output pipe is closed early.
 - Allow empty entries and surrounding whitespace when parsing overrides.
 - Allow overriding the `,` and `=` characters.
+- Keep the commit shown by `--version` current across incremental builds.
 
 ## [0.3.0] - 2026-02-06
 

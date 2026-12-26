@@ -1,4 +1,3 @@
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::{env, fs};
 
@@ -108,34 +107,19 @@ fn copy_docs(dest_dir: &Path) -> Result<()> {
 }
 
 fn generate_assets(config: &Config, binary: &str, dest_dir: &Path) -> Result<()> {
-    let assets: HashMap<&str, (String, String)> = [
-        ("man-page", ("man".to_string(), format!("{binary}.1"))),
-        (
-            "bash",
-            ("completions".to_string(), format!("{binary}.bash")),
-        ),
-        (
-            "elvish",
-            ("completions".to_string(), format!("{binary}.elv")),
-        ),
-        (
-            "fish",
-            ("completions".to_string(), format!("{binary}.fish")),
-        ),
-        (
-            "powershell",
-            ("completions".to_string(), format!("_{binary}.ps1")),
-        ),
-        ("zsh", ("completions".to_string(), format!("_{binary}"))),
-    ]
-    .iter()
-    .cloned()
-    .collect();
+    let assets = [
+        ("man-page", "man", format!("{binary}.1")),
+        ("bash", "completions", format!("{binary}.bash")),
+        ("elvish", "completions", format!("{binary}.elv")),
+        ("fish", "completions", format!("{binary}.fish")),
+        ("powershell", "completions", format!("_{binary}.ps1")),
+        ("zsh", "completions", format!("_{binary}")),
+    ];
 
     let sh = Shell::new()?;
     let host_triple = version_meta()?.host;
 
-    for (asset, (directory, filename)) in &assets {
+    for (asset, directory, filename) in &assets {
         let cmd_option = cargo_cmd(config, &sh);
         if let Some(cmd) = cmd_option {
             let args = vec![

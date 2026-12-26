@@ -54,6 +54,7 @@ pub struct PhoneticConverter {
 
 /// A spelling alphabet.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Hash, Default)]
+#[non_exhaustive]
 pub enum SpellingAlphabet {
     /// The JAN (Joint Army/Navy) spelling alphabet.
     Jan,

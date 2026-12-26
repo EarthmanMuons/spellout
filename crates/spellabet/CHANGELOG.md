@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog][1], and this project adheres to
 
 - Preserve hyphens in override code words, so "x-ray" is no longer converted to
   "xray".
+- **Breaking:** Mark `SpellingAlphabet` as non-exhaustive, so future alphabets
+  can be added without a breaking change.
 
 ### Fixed
 

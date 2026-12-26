@@ -146,7 +146,8 @@ impl PhoneticConverter {
     ///   override. The capitalization of the keys and values will be
     ///   automatically normalized. For Unicode keys, normalization only
     ///   lowercases when the result is a single Unicode scalar; otherwise the
-    ///   original key is preserved.
+    ///   original key is preserved. Spaces and underscores in values are
+    ///   removed by joining the words together, while hyphens are preserved.
     ///
     /// # Examples
     ///
@@ -185,7 +186,7 @@ impl PhoneticConverter {
     pub fn with_overrides(mut self, overrides_map: HashMap<char, String>) -> Self {
         let normalized_overrides: HashMap<char, String> = overrides_map
             .into_iter()
-            .map(|(k, v)| (normalize_key(k), v.to_case(Case::Pascal)))
+            .map(|(k, v)| (normalize_key(k), normalize_word(&v)))
             .collect();
 
         self.conversion_map.extend(normalized_overrides);
@@ -336,6 +337,15 @@ fn normalize_key(character: char) -> char {
     } else {
         character
     }
+}
+
+// Join words together in PascalCase, but preserve hyphens like in "X-ray".
+fn normalize_word(word: &str) -> String {
+    word.split('-')
+        .enumerate()
+        .map(|(i, part)| part.to_case(if i == 0 { Case::Pascal } else { Case::Camel }))
+        .collect::<Vec<_>>()
+        .join("-")
 }
 
 impl SpellingAlphabet {
